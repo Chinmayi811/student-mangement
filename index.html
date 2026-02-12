@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- CSS -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f6f9;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 8px;
+            text-align: center;
+        }
+
+        .delete-btn {
+            background: red;
+        }
+
+        .summary {
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>Student Management System</h2>
+</header>
+
+<div class="container">
+
+    <!-- Dashboard -->
+    <div class="card">
+        <div class="summary">
+            Total Students: <span id="totalStudents">0</span>
+        </div>
+    </div>
+
+    <!-- Add Student Form -->
+    <div class="card">
+        <h3>Add Student</h3>
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="email" id="email" placeholder="Email">
+        <input type="text" id="course" placeholder="Course">
+        <button id="addBtn">Add Student</button>
+    </div>
+
+    <!-- Student Table -->
+    <div class="card">
+        <h3>Student List</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- JavaScript -->
+<script>
+    // Load students from localStorage
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+
+    // Save students to localStorage
+    function saveData() {
+        localStorage.setItem("students", JSON.stringify(students));
+    }
+
+    // Display students
+    function displayStudents() {
+        const table = document.getElementById("studentTable");
+        table.innerHTML = "";
+
+        students.forEach((student, index) => {
+            table.innerHTML += `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.email}</td>
+                    <td>${student.course}</td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteStudent(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("totalStudents").innerText = students.length;
+    }
+
+    // Add new student
+    function addStudent() {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const course = document.getElementById("course").value.trim();
+
+        if (!name || !email || !course) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        const newStudent = {
+            id: students.length + 1,
+            name,
+            email,
+            course
+        };
+
+        students.push(newStudent);
+        saveData();
+        displayStudents();
+
+        document.getElementById("name").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("course").value = "";
+    }
+
+    // Delete student
+    function deleteStudent(index) {
+        students.splice(index, 1);
+        saveData();
+        displayStudents();
+    }
+
+    // Event listener
+    document.getElementById("addBtn").addEventListener("click", addStudent);
+
+    // Display students on page load
+    displayStudents();
+</script>
+
+</body>
+</html>
